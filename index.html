@@ -387,7 +387,9 @@ window.PG_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 2
         <button class="btn primary big" type="button" id="btnLuan">☯ Luận giải lá số Tử Vi</button>
         <p>Xem luận giải Mệnh – Thân, cách cục, 12 cung, đại hạn và năm xem ngay trên trang.</p>
         <button class="btn gold big" type="button" id="btnLuanCT" style="margin-top:12px">📜 XEM LUẬN GIẢI CHI TIẾT</button>
-        <p>Dành cho khách đã được cấp mã · xem và lưu PDF.</p>
+        <p>Bản đầy đủ 55–70 trang · 868.000đ · xem và lưu PDF.</p>
+        <button class="btn gold big" type="button" id="btnCungCT" style="margin-top:12px">🔍 XEM CHI TIẾT TỪNG CUNG</button>
+        <p>Chọn 1 trong 12 cung · 68.000đ/cung · kèm nguyệt hạn, nhật hạn cả năm.</p>
       </div>
       <div class="panel">
         <h3>Kiểu hiển thị</h3>
@@ -4477,6 +4479,31 @@ window.PG_LUAN_ENC={"iv":"vw6eANsRuwTIGvfc","ct":"PmrHnq6npZwcqF03w+0FHJiGn4tihH
   cv.setAttribute('aria-label', (cv.getAttribute('aria-label') || 'Hình lá số Tử Vi') + ' – chạm để phóng to');
   cv.addEventListener('click', open);
   cv.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+})();
+</script>
+<script>/* Nút xem chi tiết từng cung */
+(function () {
+  var ORD = ['MỆNH', 'PHỤ MẪU', 'PHÚC ĐỨC', 'ĐIỀN TRẠCH', 'QUAN LỘC', 'NÔ BỘC', 'THIÊN DI', 'TẬT ÁCH', 'TÀI BẠCH', 'TỬ TỨC', 'PHU THÊ', 'HUYNH ĐỆ'];
+  var nm = function (c) { return c.toLowerCase().replace(/(^|\s)\S/g, function (x) { return x.toUpperCase(); }); };
+  function mo() {
+    var chart = window.PG_currentChart && window.PG_currentChart();
+    if (!chart || !chart.pb) { alert('Anh/chị hãy lập lá số trước, rồi chọn cung muốn xem.'); return; }
+    var q = window.PG_quyen || { full: false, cung: [] };
+    var w = document.createElement('div'); w.className = 'sheet-ov'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.innerHTML = '<div class="sheet-box"><div class="sheet-hd"><b>Xem chi tiết từng cung</b><button type="button" class="btn ghost small" data-x>Đóng</button></div>' +
+      '<p class="sheet-hint">Lá số <b>' + String(chart.name || '').replace(/[<>&]/g, '') + '</b>. Mỗi cung 68.000đ, gồm luận giải cung và nguyệt hạn, nhật hạn cả năm ' + chart.viewYear + '. Đã mua bản toàn bộ thì xem được tất cả.</p>' +
+      '<div class="cung-nut">' + ORD.map(function (c) { var da = q.full || (q.cung || []).indexOf(c) >= 0; return '<button type="button" class="btn ' + (da ? 'gold' : 'ghost') + ' small" data-c="' + c + '">' + nm(c) + (da ? ' · đã mở' : '') + '</button>'; }).join('') + '</div></div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function (ev) {
+      if (ev.target === w || ev.target.closest('[data-x]')) { w.remove(); return; }
+      var b = ev.target.closest('[data-c]'); if (b) { w.remove(); window.PG_moCung(b.getAttribute('data-c'), document.getElementById('btnCungCT')); }
+    });
+  }
+  document.getElementById('btnCungCT').addEventListener('click', function () {
+    var c = window.PG_currentChart && window.PG_currentChart();
+    if (c && c.pb && window.PG_kiemQuyen) { try { window.PG_kiemQuyen(); } catch (e) { } }
+    setTimeout(mo, 80);
+  });
 })();
 </script>
 </body>
