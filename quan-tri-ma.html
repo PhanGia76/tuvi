@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị mã khách – Phong Thủy Phan Gia</title>
+<style>
+:root{--red:#a3191f;--gold:#b8892b;--ink:#1c1b1a;--ink2:#57524a;--line:#e6dcc6;--paper:#f8f3e8;--card:#fffdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 18px 60px}
+h1{font:700 24px/1.2 Georgia,serif;color:var(--red);margin:0 0 4px}h2{font:700 18px/1.3 Georgia,serif;color:var(--red);margin:0 0 10px}
+.sub{color:var(--ink2);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+label{display:grid;gap:5px;font-size:13px;color:var(--ink2);font-weight:600}
+input{font:15px/1.3 inherit;padding:9px 10px;border:1px solid #d2c4a4;border-radius:8px;background:#fff;width:100%}
+.row{display:grid;gap:12px;grid-template-columns:2fr 1.4fr 1fr auto;align-items:end}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+button{font:600 14px/1 inherit;border-radius:8px;padding:11px 14px;border:1px solid transparent;cursor:pointer}
+.pri{background:var(--red);color:#fff}.gh{background:transparent;border-color:#d2c4a4;color:var(--ink)}.gold{background:#f3e6c4;border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{background:#f3e6c4;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2px 6px;border-radius:5px}
+.err{color:var(--red);min-height:1em;margin:8px 0 0}.ok{color:#1e7a3a}
+.steps li{margin-bottom:6px}.hidden{display:none}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:#e3f1e3;color:#1e7a3a;font-weight:600}.tag.het{background:#fbe3e1;color:var(--red)}
+</style>
+<script src="ma-khach.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quản trị mã khách</h1>
+  <p class="sub">Phong Thủy Phan Gia · Cấp, gia hạn, xóa mã mở "Luận chi tiết". Trang này chạy ngay trên máy của anh, không gửi dữ liệu đi đâu.</p>
+
+  <div class="card" id="cLogin">
+    <h2>Đăng nhập quản trị</h2>
+    <label>Mật khẩu quản trị<input type="password" id="pw" autocomplete="current-password"></label>
+    <p class="err" id="e1"></p>
+    <button class="pri" id="bLogin">Mở danh sách mã</button>
+  </div>
+
+  <div id="cMain" class="hidden">
+    <div class="card">
+      <h2>Cấp mã mới</h2>
+      <div class="row">
+        <label>Tên khách (ghi chú)<input id="nTen" placeholder="VD: Nguyễn Văn An – 1990"></label>
+        <label>Mã (để trống = tự tạo)<input id="nMa" placeholder="PG-XXXX-XXXX"></label>
+        <label>Hạn dùng (để trống = không hạn)<input type="date" id="nHan"></label>
+        <button class="pri" id="bAdd">Thêm mã</button>
+      </div>
+      <p class="err" id="e2"></p>
+    </div>
+    <div class="card">
+      <h2>Danh sách mã (<span id="nCount">0</span>)</h2>
+      <table><thead><tr><th>Tên khách</th><th>Mã</th><th>Hạn dùng</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Đổi mật khẩu quản trị</h2>
+      <div class="row" style="grid-template-columns:1fr 1fr auto">
+        <label>Mật khẩu mới (ít nhất 8 ký tự)<input type="password" id="np1" autocomplete="new-password"></label>
+        <label>Nhập lại<input type="password" id="np2" autocomplete="new-password"></label>
+        <button class="gh" id="bPw">Đổi mật khẩu</button>
+      </div>
+      <p class="err" id="e3"></p>
+    </div>
+    <div class="card">
+      <h2>Lưu thay đổi lên trang web</h2>
+      <p id="dirty" class="sub" style="margin-bottom:12px">Chưa có thay đổi.</p>
+      <button class="gold" id="bSave">Tải file ma-khach.js mới</button>
+      <ol class="steps" style="margin-top:14px">
+        <li>Bấm nút trên để tải file <code>ma-khach.js</code> mới về máy.</li>
+        <li>Vào kho GitHub của trang → bấm <b>Add file → Upload files</b> → kéo file <code>ma-khach.js</code> vừa tải vào → <b>Commit changes</b> (ghi đè file cũ).</li>
+        <li>Chép file đó vào cùng thư mục với trang quản trị này trên máy, để lần sau mở trang quản trị thấy đúng danh sách mới.</li>
+        <li>Đợi 1–2 phút, mã mới có hiệu lực; mã đã xóa không mở được nữa.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var IT = 200000, enc = new TextEncoder(), dec = new TextDecoder();
+  var D = window.PG_MA ? JSON.parse(JSON.stringify(window.PG_MA)) : null, K = null, rows = [], dirty = false;
+  function b64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function tob64(u) { var s = ''; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function chuan(ma) { return String(ma || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function rnd(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+  function derive(pass, salt, usage) {
+    return crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (bk) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: IT, hash: 'SHA-256' }, bk, { name: 'AES-GCM', length: 256 }, false, usage);
+    });
+  }
+  function wrap(pass) { var s = rnd(16), iv = rnd(12); return derive(pass, s, ['encrypt']).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, K); }).then(function (ct) { return { s: tob64(s), iv: tob64(iv), k: tob64(ct) }; }); }
+  function kObj() { return crypto.subtle.importKey('raw', K, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function sealLab(o) { var iv = rnd(12); return kObj().then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(JSON.stringify(o))); }).then(function (ct) { return { iv: tob64(iv), ct: tob64(ct) }; }); }
+  function openLab(l) { return kObj().then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(l.iv) }, k, b64(l.ct)); }).then(function (b) { return JSON.parse(dec.decode(b)); }); }
+  function maMoi() { var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', u = rnd(8), s = ''; for (var i = 0; i < 8; i++) s += A[u[i] % A.length]; return 'PG-' + s.slice(0, 4) + '-' + s.slice(4); }
+  function setDirty() { dirty = true; $('dirty').innerHTML = '<b class="err">Có thay đổi chưa lưu.</b> Bấm "Tải file ma-khach.js mới" rồi tải lên GitHub.'; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function ve() {
+    $('nCount').textContent = rows.length;
+    $('tb').innerHTML = rows.map(function (r, i) {
+      var het = r.han && today() > r.han;
+      return '<tr><td>' + (r.ten || '').replace(/[<>&]/g, '') + '</td><td><code>' + r.ma + '</code></td><td>' + (r.han ? r.han.split('-').reverse().join('/') + ' <span class="tag' + (het ? ' het' : '') + '">' + (het ? 'hết hạn' : 'còn hạn') + '</span>' : '<span class="tag">không hạn</span>') +
+        '</td><td><button class="gh" data-h="' + i + '">Đổi hạn</button> <button class="gh" data-d="' + i + '">Xóa</button></td></tr>';
+    }).join('') || '<tr><td colspan="4">Chưa có mã nào.</td></tr>';
+  }
+  $('bLogin').onclick = function () {
+    $('e1').textContent = '';
+    if (!D || !D.admin) { $('e1').textContent = 'Không đọc được file ma-khach.js. Hãy để file ma-khach.js cùng thư mục với trang này.'; return; }
+    if (!window.crypto || !crypto.subtle) { $('e1').textContent = 'Trình duyệt không hỗ trợ. Hãy dùng Chrome, Edge hoặc Safari mới.'; return; }
+    this.disabled = true; this.textContent = 'Đang mở…'; var b = this;
+    derive($('pw').value, b64(D.admin.s), ['decrypt']).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(D.admin.iv) }, k, b64(D.admin.k)); })
+      .then(function (raw) { K = raw; return Promise.all(D.codes.map(function (c) { return openLab(c.lab).then(function (o) { return { ten: o.ten, ma: o.ma, han: c.han || '', e: c }; }); })); })
+      .then(function (list) { rows = list; $('cLogin').classList.add('hidden'); $('cMain').classList.remove('hidden'); ve(); })
+      .catch(function () { $('e1').textContent = 'Mật khẩu quản trị không đúng.'; b.disabled = false; b.textContent = 'Mở danh sách mã'; });
+  };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bLogin').click(); });
+  $('bAdd').onclick = function () {
+    $('e2').textContent = '';
+    var ma = $('nMa').value.trim() || maMoi(), m = chuan(ma);
+    if (m.length < 6) { $('e2').textContent = 'Mã cần ít nhất 6 chữ hoặc số.'; return; }
+    if (rows.some(function (r) { return chuan(r.ma) === m; })) { $('e2').textContent = 'Mã này đã có.'; return; }
+    rows.unshift({ ten: $('nTen').value.trim(), ma: ma.toUpperCase(), han: $('nHan').value || '', e: null });
+    $('nTen').value = ''; $('nMa').value = ''; $('nHan').value = ''; setDirty(); ve();
+    $('e2').innerHTML = '<span class="ok">Đã thêm mã <code>' + ma.toUpperCase() + '</code>. Nhớ bấm "Tải file ma-khach.js mới" để lưu.</span>';
+  };
+  $('tb').onclick = function (ev) {
+    var d = ev.target.getAttribute('data-d'), h = ev.target.getAttribute('data-h');
+    if (d != null) { if (confirm('Xóa mã ' + rows[d].ma + '? Khách sẽ không mở được bản luận bằng mã này nữa.')) { rows.splice(+d, 1); setDirty(); ve(); } }
+    if (h != null) { var v = prompt('Hạn dùng mới (dạng 2027-12-31), để trống nếu không hạn:', rows[h].han || ''); if (v === null) return; v = v.trim(); if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { alert('Ghi theo dạng năm-tháng-ngày, ví dụ 2027-12-31.'); return; } rows[h].han = v; rows[h].e = null; setDirty(); ve(); }
+  };
+  var newPw = null;
+  $('bPw').onclick = function () {
+    $('e3').textContent = '';
+    if ($('np1').value.length < 8) { $('e3').textContent = 'Mật khẩu cần ít nhất 8 ký tự.'; return; }
+    if ($('np1').value !== $('np2').value) { $('e3').textContent = 'Hai lần nhập chưa khớp.'; return; }
+    newPw = $('np1').value; $('np1').value = $('np2').value = ''; setDirty();
+    $('e3').innerHTML = '<span class="ok">Đã đặt mật khẩu mới. Bấm "Tải file ma-khach.js mới" để lưu; từ lần sau đăng nhập bằng mật khẩu mới.</span>';
+  };
+  $('bSave').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Đang tạo file…';
+    var adminP = newPw ? wrap(newPw) : Promise.resolve(D.admin);
+    Promise.all([adminP].concat(rows.map(function (r) {
+      if (r.e && r.e.han === (r.han || '')) return Promise.resolve(r.e);
+      var m = chuan(r.ma);
+      return Promise.all([crypto.subtle.digest('SHA-256', enc.encode('pg|' + m)), wrap(m), sealLab({ ten: r.ten, ma: r.ma })]).then(function (a) {
+        var e = { id: hex(a[0]).slice(0, 16), s: a[1].s, iv: a[1].iv, k: a[1].k, lab: a[2] }; if (r.han) e.han = r.han; r.e = e; return e;
+      });
+    }))).then(function (a) {
+      var out = { v: 1, admin: a[0], codes: a.slice(1) };
+      var txt = '/* Danh sách mã khách – Phong Thủy Phan Gia. Tạo bằng trang quản trị mã ngày ' + today() + '. Đã mã hóa, không chứa mã ở dạng đọc được. */\nwindow.PG_MA = ' + JSON.stringify(out) + ';\n';
+      var bl = new Blob([txt], { type: 'text/javascript' }), u = URL.createObjectURL(bl), l = document.createElement('a');
+      l.href = u; l.download = 'ma-khach.js'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+      D.admin = out.admin; D.codes = out.codes; newPw = null; dirty = false;
+      $('dirty').innerHTML = '<span class="ok">Đã tạo file ma-khach.js. Tải file này lên GitHub (ghi đè file cũ) và chép vào thư mục của trang quản trị này.</span>';
+    }).catch(function (e) { alert('Không tạo được file: ' + e.message); }).then(function () { b.disabled = false; b.textContent = 'Tải file ma-khach.js mới'; });
+  };
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>
