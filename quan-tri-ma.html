@@ -41,6 +41,7 @@ code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2p
     <div class="card">
       <h2>Cấp mã mới</h2>
       <div class="row">
+        <label>Loại mã<select id="nLoai"><option value="toan-bo">Xem toàn bộ – 868.000đ</option><option value="cung">Xem 1 cung – 68.000đ</option></select></label>
         <label>Tên khách (ghi chú)<input id="nTen" placeholder="VD: Nguyễn Văn An – 1990"></label>
         <label>Mã (để trống = tự tạo)<input id="nMa" placeholder="PG-XXXX-XXXX"></label>
         <label>Hạn dùng (để trống = không hạn)<input type="date" id="nHan"></label>
@@ -50,7 +51,7 @@ code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2p
     </div>
     <div class="card">
       <h2>Danh sách mã (<span id="nCount">0</span>)</h2>
-      <table><thead><tr><th>Tên khách</th><th>Mã</th><th>Hạn dùng</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <table><thead><tr><th>Tên khách</th><th>Loại</th><th>Mã</th><th>Hạn dùng</th><th></th></tr></thead><tbody id="tb"></tbody></table>
     </div>
     <div class="card">
       <h2>Đổi mật khẩu quản trị</h2>
@@ -101,9 +102,9 @@ code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2p
     $('nCount').textContent = rows.length;
     $('tb').innerHTML = rows.map(function (r, i) {
       var het = r.han && today() > r.han;
-      return '<tr><td>' + (r.ten || '').replace(/[<>&]/g, '') + '</td><td><code>' + r.ma + '</code></td><td>' + (r.han ? r.han.split('-').reverse().join('/') + ' <span class="tag' + (het ? ' het' : '') + '">' + (het ? 'hết hạn' : 'còn hạn') + '</span>' : '<span class="tag">không hạn</span>') +
+      return '<tr><td>' + (r.ten || '').replace(/[<>&]/g, '') + '</td><td>' + (r.loai === 'cung' ? '1 cung' : 'Toàn bộ') + '</td><td><code>' + r.ma + '</code></td><td>' + (r.han ? r.han.split('-').reverse().join('/') + ' <span class="tag' + (het ? ' het' : '') + '">' + (het ? 'hết hạn' : 'còn hạn') + '</span>' : '<span class="tag">không hạn</span>') +
         '</td><td><button class="gh" data-h="' + i + '">Đổi hạn</button> <button class="gh" data-d="' + i + '">Xóa</button></td></tr>';
-    }).join('') || '<tr><td colspan="4">Chưa có mã nào.</td></tr>';
+    }).join('') || '<tr><td colspan="5">Chưa có mã nào.</td></tr>';
   }
   $('bLogin').onclick = function () {
     $('e1').textContent = '';
@@ -111,7 +112,7 @@ code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2p
     if (!window.crypto || !crypto.subtle) { $('e1').textContent = 'Trình duyệt không hỗ trợ. Hãy dùng Chrome, Edge hoặc Safari mới.'; return; }
     this.disabled = true; this.textContent = 'Đang mở…'; var b = this;
     derive($('pw').value, b64(D.admin.s), ['decrypt']).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(D.admin.iv) }, k, b64(D.admin.k)); })
-      .then(function (raw) { K = raw; return Promise.all(D.codes.map(function (c) { return openLab(c.lab).then(function (o) { return { ten: o.ten, ma: o.ma, han: c.han || '', e: c }; }); })); })
+      .then(function (raw) { K = raw; return Promise.all(D.codes.map(function (c) { return openLab(c.lab).then(function (o) { return { ten: o.ten, ma: o.ma, han: c.han || '', loai: c.l === 'c' ? 'cung' : 'toan-bo', e: c }; }); })); })
       .then(function (list) { rows = list; $('cLogin').classList.add('hidden'); $('cMain').classList.remove('hidden'); ve(); })
       .catch(function () { $('e1').textContent = 'Mật khẩu quản trị không đúng.'; b.disabled = false; b.textContent = 'Mở danh sách mã'; });
   };
@@ -121,7 +122,7 @@ code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2p
     var ma = $('nMa').value.trim() || maMoi(), m = chuan(ma);
     if (m.length < 6) { $('e2').textContent = 'Mã cần ít nhất 6 chữ hoặc số.'; return; }
     if (rows.some(function (r) { return chuan(r.ma) === m; })) { $('e2').textContent = 'Mã này đã có.'; return; }
-    rows.unshift({ ten: $('nTen').value.trim(), ma: ma.toUpperCase(), han: $('nHan').value || '', e: null });
+    rows.unshift({ ten: $('nTen').value.trim(), ma: ma.toUpperCase(), han: $('nHan').value || '', loai: $('nLoai').value, e: null });
     $('nTen').value = ''; $('nMa').value = ''; $('nHan').value = ''; setDirty(); ve();
     $('e2').innerHTML = '<span class="ok">Đã thêm mã <code>' + ma.toUpperCase() + '</code>. Nhớ bấm "Tải file ma-khach.js mới" để lưu.</span>';
   };
@@ -144,8 +145,8 @@ code{font:600 14px ui-monospace,Consolas,monospace;background:#f3eee2;padding:2p
     Promise.all([adminP].concat(rows.map(function (r) {
       if (r.e && r.e.han === (r.han || '')) return Promise.resolve(r.e);
       var m = chuan(r.ma);
-      return Promise.all([crypto.subtle.digest('SHA-256', enc.encode('pg|' + m)), wrap(m), sealLab({ ten: r.ten, ma: r.ma })]).then(function (a) {
-        var e = { id: hex(a[0]).slice(0, 16), s: a[1].s, iv: a[1].iv, k: a[1].k, lab: a[2] }; if (r.han) e.han = r.han; r.e = e; return e;
+      return Promise.all([crypto.subtle.digest('SHA-256', enc.encode('pg|' + m)), wrap(m), sealLab({ ten: r.ten, ma: r.ma, loai: r.loai })]).then(function (a) {
+        var e = { id: hex(a[0]).slice(0, 16), s: a[1].s, iv: a[1].iv, k: a[1].k, lab: a[2] }; if (r.han) e.han = r.han; if (r.loai === 'cung') e.l = 'c'; r.e = e; return e;
       });
     }))).then(function (a) {
       var out = { v: 1, admin: a[0], codes: a.slice(1) };

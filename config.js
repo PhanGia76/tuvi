@@ -9,3 +9,7 @@ window.PL_API = '';
 
 // Thông tin liên hệ hiện trong hộp đăng nhập (chỉ dùng khi có máy chủ tài khoản)
 window.PL_CONTACT = 'Phong Thủy Phan Gia – SĐT/Zalo 0849786685';
+
+// Máy chủ mã khách (Cloudflare Worker). Dán địa chỉ máy chủ vào giữa hai dấu nháy, ví dụ 'https://phangia-ma.ten-anh.workers.dev'.
+// Để trống thì trang dùng cách cũ: danh sách mã trong file ma-khach.js.
+window.PG_SERVER = '';
