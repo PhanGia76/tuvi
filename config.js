@@ -1,7 +1,7 @@
 /* Cấu hình trang Phong Thủy Phan Gia – Tử Vi */
 
-// Logo: để trống thì trang dùng logo PG vẽ sẵn.
-// Muốn dùng file logo gốc: tải file logo.png lên cùng thư mục rồi bỏ dấu // ở dòng dưới.
+// Logo chính thức đã nhúng sẵn trong index.html, không cần làm gì thêm.
+// Chỉ khi muốn đổi logo khác: tải file ảnh lên cùng thư mục rồi bỏ dấu // ở dòng dưới.
 // window.PG_LOGO_URL = 'logo.png';
 
 // Máy chủ tài khoản (đăng nhập, giới hạn lượt): để trống = trang chạy tự do, không cần đăng nhập.
